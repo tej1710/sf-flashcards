@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teju — Salesforce Interview Flashcards</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f7fa;
+    --bg3: #eef1f6;
+    --text: #1a1a2e;
+    --text2: #4a5568;
+    --text3: #718096;
+    --accent: #1F4E79;
+    --accent2: #2E74B5;
+    --accent-light: #dbeafe;
+    --accent-text: #1e40af;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --red: #dc2626;
+    --card-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #263045;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --accent: #60a5fa;
+    --accent2: #93c5fd;
+    --accent-light: #1e3a5f;
+    --accent-text: #93c5fd;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --green: #4ade80;
+    --green-bg: #14532d;
+    --amber: #fbbf24;
+    --amber-bg: #451a03;
+    --red: #f87171;
+    --card-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.2s, color 0.2s;
+  }
+  /* ── HEADER ── */
+  .top-bar {
+    background: var(--accent);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .top-bar h1 { font-size: 17px; font-weight: 600; color: #fff; letter-spacing: -0.01em; }
+  .top-bar .sub { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 1px; }
+  .theme-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.15s;
+  }
+  .theme-btn:hover { background: rgba(255,255,255,0.25); }
+  /* ── LAYOUT ── */
+  .container { max-width: 780px; margin: 0 auto; padding: 20px 16px; }
+  /* ── TABS ── */
+  .deck-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .deck-tab {
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .deck-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  /* ── FILTER PILLS ── */
+  .filter-wrap { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: var(--bg);
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .pill.active { background: var(--accent-light); color: var(--accent-text); border-color: var(--accent-text); }
+  [data-theme="dark"] .pill.active { color: var(--accent2); border-color: var(--accent2); }
+  /* ── MODE PILLS ── */
+  .mode-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .mode-lbl { font-size: 12px; color: var(--text3); }
+  /* ── STATS ── */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat-card {
+    background: var(--bg2);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .stat-num { font-size: 22px; font-weight: 700; }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .s-total { color: var(--accent2); }
+  .s-know { color: var(--green); }
+  .s-rev { color: var(--amber); }
+  /* ── PROGRESS ── */
+  .prog-wrap { height: 5px; background: var(--bg3); border-radius: 3px; margin-bottom: 18px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--green)); border-radius: 3px; transition: width 0.4s ease; }
+  /* ── CARD ── */
+  .card-scene { perspective: 1400px; margin-bottom: 14px; cursor: pointer; }
+  .card-inner {
+    position: relative;
+    min-height: 260px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    min-height: 260px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1.5px solid var(--border2);
+    box-shadow: var(--card-shadow);
+    padding: 22px 24px;
+  }
+  .card-back { transform: rotateY(180deg); }
+  .card-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--accent-light);
+    color: var(--accent-text);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  [data-theme="dark"] .card-tag { color: var(--accent2); }
+  .card-q {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .card-hint {
+    font-size: 12px;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .card-hint span { font-size: 16px; }
+  .card-meta { position: absolute; bottom: 18px; right: 22px; font-size: 11px; color: var(--text3); }
+  .status-badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: 6px;
+  }
+  .sb-know { background: var(--green-bg); color: var(--green); }
+  .sb-rev { background: var(--amber-bg); color: var(--amber); }
+  /* answer sections */
+  .ans-q {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 14px;
+    line-height: 1.5;
+    font-style: italic;
+  }
+  .section { margin-bottom: 12px; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+  .section-body {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text2);
+  }
+  .section-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11.5px;
+    background: var(--bg3);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn {
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--bg2); border-color: var(--accent2); }
+  .btn:active { transform: scale(0.97); }
+  .btn-know { border-color: var(--green); color: var(--green); }
+  .btn-know:hover { background: var(--green-bg); }
+  .btn-review { border-color: var(--amber); color: var(--amber); }
+  .btn-review:hover { background: var(--amber-bg); }
+  .nav-pos { font-size: 13px; color: var(--text3); margin-left: auto; font-variant-numeric: tabular-nums; }
+  /* ── EMPTY ── */
+  .empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text3);
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .empty .big { font-size: 36px; }
+  /* ── KEYBOARD HINT ── */
+  .kb-hint {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .kb-item { font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 4px; }
+  .kb-key {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 10px;
+    color: var(--text2);
+    font-family: monospace;
+  }
+  /* ── MOBILE ── */
+  @media (max-width: 500px) {
+    .controls { flex-wrap: wrap; }
+    .card-face { padding: 16px 18px; }
+    .btn { padding: 8px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <div class="top-bar h1">Salesforce Interview Flashcards</div>
+    <div class="sub" id="topSub">Loading cards…</div>
+  </div>
+  <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+</div>
+
+<div class="container">
+  <!-- DECK TABS -->
+  <div class="deck-tabs">
+    <button class="deck-tab active" id="tab-prep" onclick="switchDeck('prep')">📘 Prep Doc (29 topics)</button>
+    <button class="deck-tab" id="tab-arch" onclick="switchDeck('arch')">🏗️ Architecture (45 Qs)</button>
+    <button class="deck-tab" id="tab-all" onclick="switchDeck('all')">⚡ All Cards</button>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-wrap" id="filterWrap"></div>
+
+  <!-- MODE -->
+  <div class="mode-row">
+    <span class="mode-lbl">Show:</span>
+    <button class="pill active" id="m-all" onclick="setMode('all')">All cards</button>
+    <button class="pill" id="m-review" onclick="setMode('review')">Needs review</button>
+    <button class="pill" id="m-know" onclick="setMode('know')">Known ✓</button>
+    <button class="btn" style="margin-left:auto;padding:5px 12px;font-size:12px" onclick="shuffleDeck()">🔀 Shuffle</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num s-total" id="sTot">0</div><div class="stat-lbl">Total</div></div>
+    <div class="stat-card"><div class="stat-num s-know" id="sKnow">0</div><div class="stat-lbl">Know it ✓</div></div>
+    <div class="stat-card"><div class="stat-num s-rev" id="sRev">0</div><div class="stat-lbl">Review</div></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="prog-wrap"><div class="prog-fill" id="pFill" style="width:0%"></div></div>
+
+  <!-- CARD -->
+  <div class="card-scene" id="cardScene" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-face" id="cardFront"></div>
+      <div class="card-face card-back" id="cardBack"></div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button class="btn" onclick="prevCard()">← Prev</button>
+    <button class="btn" onclick="nextCard()">Next →</button>
+    <button class="btn btn-know" onclick="markCard('know')">Know it ✓</button>
+    <button class="btn btn-review" onclick="markCard('review')">Review later</button>
+    <div class="nav-pos" id="navPos">— / —</div>
+  </div>
+
+  <!-- KEYBOARD HINT -->
+  <div class="kb-hint">
+    <div class="kb-item"><kbd class="kb-key">←</kbd> Prev</div>
+    <div class="kb-item"><kbd class="kb-key">→</kbd> Next</div>
+    <div class="kb-item"><kbd class="kb-key">Space</kbd> Flip</div>
+    <div class="kb-item"><kbd class="kb-key">K</kbd> Know it</div>
+    <div class="kb-item"><kbd class="kb-key">R</kbd> Review</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════
+
+const PREP_CATS = [
+  {id:'fundamentals', l:'Fundamentals'},
+  {id:'apex', l:'Apex Core'},
+  {id:'errors', l:'Errors & Best Practices'},
+  {id:'config', l:'Config & Metadata'},
+  {id:'async', l:'Async & Events'},
+  {id:'integration', l:'Integration'},
+  {id:'lwc', l:'LWC'},
+  {id:'triggers', l:'Triggers'},
+  {id:'oop', l:'OOP & Classes'},
+  {id:'career', l:'Career Strategy'}
+];
+
+const ARCH_CATS = [
+  {id:'t1', l:'T1 Solution Design'},
+  {id:'t2', l:'T2 Integration'},
+  {id:'t3', l:'T3 Data'},
+  {id:'t4', l:'T4 Security'},
+  {id:'t5', l:'T5 DevOps'},
+  {id:'t6', l:'T6 Performance'},
+  {id:'t7', l:'T7 Reusability'},
+  {id:'t8', l:'T8 Trade-offs'}
+];
+
+const PREP_CARDS = [
+  {cat:'fundamentals', deck:'prep', q:'What is a multitenant environment and why does it explain governor limits?', s:[
+    {t:'Definition', b:'Multiple organisations share the same underlying infrastructure while remaining completely isolated in data and config. Like a large apartment building — shared foundation, plumbing, electricity; each tenant has their own private flat.'},
+    {t:'Why governor limits exist', b:'Because everyone shares resources, no single tenant can hog them. Can\'t run unlimited SOQL → might slow another company\'s org. Governor limits = Salesforce\'s way of saying "be a good neighbour."'},
+    {t:'Multitenant vs single-tenant', b:'Multitenant (Salesforce): shared infrastructure, lower cost, automatic upgrades, governor limits enforced. Single-tenant (AWS EC2): dedicated, higher cost, manual upgrades, use as much as the machine has.'},
+    {t:'Interview answer', b:'"Salesforce is a multitenant platform — multiple orgs share the same underlying infrastructure while remaining completely isolated. Governor limits exist to ensure no single org can consume resources at the expense of others on the same platform."'}
+  ]},
+  {cat:'fundamentals', deck:'prep', q:'with sharing vs without sharing vs inherited sharing — what do they control and when do you use each?', s:[
+    {t:'What they control', b:'They control whether Apex respects the running user\'s record-level sharing rules (OWD, role hierarchy, sharing rules). They do NOT bypass object-level CRUD or field-level security — those always apply regardless.'},
+    {t:'with sharing', b:'Enforces the running user\'s sharing rules. SOQL only returns records the current user is allowed to see. Use for: all UI-facing classes, LWC controllers, anywhere user-level data visibility must be respected.'},
+    {t:'without sharing', b:'Completely bypasses sharing rules — returns ALL records regardless of running user. Use for: integration classes, batch/scheduled jobs, admin automation, data migration. Always document WHY.'},
+    {t:'inherited sharing', b:'Inherits the sharing context of whatever called it. Called from with sharing class → behaves with sharing. Called from without sharing → sees all records. Use for: shared utility classes, service layer classes reusable across contexts.'}
+  ]},
+  {cat:'fundamentals', deck:'prep', q:'OWD, Role Hierarchy, and Sharing Rules — how do the three layers work together?', s:[
+    {t:'The three layers', b:'Layer 1 — OWD: sets the FLOOR (minimum access for everyone). Layer 2 — Role Hierarchy: opens access UPWARD (managers see subordinate records automatically). Layer 3 — Sharing Rules: opens access SIDEWAYS (specific groups get more access).'},
+    {t:'OWD settings', b:'Private: only see records you own. Public Read Only: everyone sees all, only owners edit. Public Read/Write: everyone sees and edits all. Controlled by Parent: access depends on parent record. Best practice: always start Private, open up — never start open and try to close down.'},
+    {t:'Role hierarchy', b:'Flows upward only — reps cannot see manager\'s records. Works automatically — no manual config. Only applies when OWD is Private or Public Read Only. Does NOT control FLS or object-level access.'},
+    {t:'Sharing rules', b:'Only ever GRANT access — never restrict below OWD. Max 300 per object. Criteria-based (field = value) or Ownership-based (share records owned by role X with role Y). Use Public Groups for easier maintenance.'}
+  ]},
+  {cat:'fundamentals', deck:'prep', q:'What has the highest power in Salesforce security? Power order and key scenarios.', s:[
+    {t:'Power order', b:'Object/Field Permissions (highest) → OWD (sets the floor) → Restriction Rules (only tool that narrows below OWD) → Role Hierarchy (opens upward) → Sharing Rules (opens sideways) → Manual Sharing → Apex Managed Sharing.'},
+    {t:'The golden rule', b:'Sharing can only ever OPEN access — never RESTRICT it. Restriction Rules is the only exception — the only declarative tool that narrows access below what OWD already grants.'},
+    {t:'Object permissions beat sharing', b:'Even if sharing gives a user access to a record — if their profile doesn\'t give Read on the object, they still see nothing. Always check object permissions before touching sharing.'},
+    {t:'5 key scenarios', b:'1. Can\'t see record despite sharing → check object permissions first. 2. Need to restrict below open OWD → use Restriction Rules. 3. Peers need each other\'s records → sharing rules (hierarchy only flows upward). 4. Integration needs all records → without sharing (profile still needs object Read). 5. Disable manager visibility on custom object → turn off "Grant Access Using Hierarchies".'}
+  ]},
+  {cat:'fundamentals', deck:'prep', q:'Where do you use __c and __r in Salesforce?', s:[
+    {t:'__c — custom suffix', b:'Appended to anything YOU create: custom objects (Invoice__c), custom fields (Region__c, Is_Active__c), custom metadata (Feature_Flag__mdt), custom settings. Standard objects/fields never have __c.'},
+    {t:'__r — relationship suffix', b:'Lets you traverse from a child UP to its parent in SOQL. Creating a lookup field creates two API names: Order__c (stores parent ID for DML) and Order__r (gives access to parent object and fields in SOQL).'},
+    {t:'Usage in practice', b:'__c: set parent ID in DML → line.Order__c = someOrderId. __r: access parent fields in SOQL → SELECT Order__r.Name FROM Order_Line__c. Parent → child subquery uses PLURAL __r → (SELECT Id FROM Order_Lines__r).'},
+    {t:'Integration pattern — External ID upsert', b:'Instead of setting Order__c to a Salesforce ID: line.Order__r = new Order__c(External_ID__c = \'ORD-12345\'); upsert line Order_Line__c.External_ID__c — Salesforce resolves automatically. External IDs are stable across environments unlike Salesforce IDs.'}
+  ]},
+  {cat:'apex', deck:'prep', q:'System.assertEquals vs System.assertNotEquals vs System.assert — differences and when to use each', s:[
+    {t:'Quick summary', b:'System.assert(condition): checks boolean, 1 input, vague failure message. System.assertEquals(expected, actual): checks equality, 2 inputs, shows "Expected: X, Actual: Y" — most useful for debugging. System.assertNotEquals(expected, actual): checks not equal, mainly used to confirm something is NOT null.'},
+    {t:'Why assertEquals beats assert', b:'assert("John" == account.Name) on failure says "Assertion failed" — not helpful. assertEquals("John", account.Name) on failure says "Expected: John, Actual: Johnny" — immediately actionable. Always prefer assertEquals for value checks.'},
+    {t:'Third parameter', b:'Both assertEquals and assertNotEquals accept an optional third String parameter — the failure message: assertEquals(\'Closed Won\', opp.Stage, \'Stage should be Closed Won after processing\') — makes CI failures clearer.'},
+    {t:'Rule', b:'assertEquals for value checks (most common). assertNotEquals for confirming NOT null after insert: assertNotEquals(null, account.Id). assert for simple boolean conditions where exact value isn\'t relevant.'}
+  ]},
+  {cat:'apex', deck:'prep', q:'Why must you never put SOQL or DML inside a loop? What is the fix?', s:[
+    {t:'SOQL in loop — the problem', b:'Loop processes 200 records → 200 separate SOQL queries → limit is 100 → at record 101: "Too many SOQL queries: 101" → entire transaction fails, ALL 200 records roll back. Even under the limit: 200 round trips to the database vs 1.'},
+    {t:'SOQL fix pattern', b:'Collect all IDs in a Set BEFORE the loop. Run ONE SOQL with WHERE Id IN :idSet OUTSIDE the loop. Store results in Map<Id, SObject>. Access the Map INSIDE the loop — zero queries inside. Mental model: going to the shop once with a full list vs 200 separate trips.'},
+    {t:'DML in loop — the problem', b:'Loop processes 200 records → 200 DML statements → limit is 150 → at record 151: same crash, full rollback. Same solution: build a List inside the loop (add to list, no DML yet), then one bulk DML statement outside the loop.'},
+    {t:'DML fix pattern', b:'List<Account> toUpdate = new List<Account>(); for(Account acc : accounts) { acc.Status__c = \'Processed\'; toUpdate.add(acc); } update toUpdate; — one DML for all 200 records. This is the core of bulkification — the first thing checked in any code review.'}
+  ]},
+  {cat:'apex', deck:'prep', q:'Database.SaveResult vs Database.insert vs normal insert — when do you use each?', s:[
+    {t:'Normal insert — all or nothing', b:'insert accountList — if even ONE record fails, the ENTIRE operation rolls back. Nothing gets saved. Use when: all records must succeed or fail together, small controlled datasets you own, true transactional behaviour needed.'},
+    {t:'Database.insert(list, false) — partial success', b:'allOrNone=false enables partial success — good records save, failed records skip. Returns SaveResult[] with one result per record in the same order as the input list. Use for: integrations, data loads, external data you don\'t fully control.'},
+    {t:'Reading SaveResult[]', b:'Loop through results: sr.isSuccess() → did this record save? sr.getId() → ID of saved record. sr.getErrors() → list of errors. err.getMessage() → human readable message. err.getStatusCode() → REQUIRED_FIELD_MISSING etc. err.getFields() → which fields caused the error.'},
+    {t:'The silent failure trap', b:'Using allOrNone=false but NOT checking results is WORSE than normal insert — at least normal insert throws. Silent failures are the hardest bugs in production. Rule: if you use false, you MUST check every result. No exceptions.'}
+  ]},
+  {cat:'apex', deck:'prep', q:'@TestSetup, @isTest, seeAllData, Test.startTest/stopTest — what does each do?', s:[
+    {t:'@isTest and @TestSetup', b:'@isTest marks a class/method as test — excluded from org code limits. @TestSetup creates test data ONCE for the entire class. Each test method gets a fresh rollback of setup data — changes in one method never affect another.'},
+    {t:'seeAllData', b:'seeAllData=false (default): tests only see data created within the test — safe, predictable, repeatable. ALWAYS use this. seeAllData=true: sees ALL real org data — fragile, breaks when org data changes. NEVER use for new code.'},
+    {t:'Test.startTest/stopTest — two purposes', b:'1. Resets governor limit counters — setup DML/queries don\'t eat into the limits being tested. 2. Forces async code to run synchronously — without stopTest(), batch/queueable jobs never execute and you\'d assert before the work happened.'},
+    {t:'Other key methods', b:'Test.setMock(HttpCalloutMock.class, new MockResponse()) — fake HTTP responses (real callouts blocked in tests). @TestVisible — makes private members accessible in tests without changing production access. Test.isRunningTest() — true in test context, use sparingly.'}
+  ]},
+  {cat:'apex', deck:'prep', q:'@future, Queueable, Batch, Schedulable Apex — differences and batch limitations', s:[
+    {t:'Mental model', b:'@future: fire and forget — simple, limited, legacy (primitives only, no chaining, no job ID). Queueable: fire and forget — modern, chainable, accepts SObjects, returns trackable job ID. Batch: process millions of records in chunks. Schedulable: run on a CRON timer.'},
+    {t:'@future limitations', b:'Primitives only — no SObjects or collections. No chaining (cannot call @future from @future). No return value (void only). No job ID — cannot track or monitor. 50 per transaction max. Must declare @future(callout=true) for HTTP calls.'},
+    {t:'Queueable advantages', b:'Accepts SObjects and complex types. Chainable (enqueueJob from execute — max 5 levels). Returns AsyncApexJob ID. Implements Database.AllowsCallouts for HTTP calls. Use over @future for ALL new async work.'},
+    {t:'Batch limitations', b:'Default/max scope: 200 per execute() (up to 2000 for API-only). Max 5 concurrent batch jobs. Database.Stateful needed to share data between execute() calls. Test with Test.startTest/stopTest to force synchronous completion.'}
+  ]},
+  {cat:'apex', deck:'prep', q:'Heap size: 6MB sync, 12MB async. What is it and how do you avoid hitting it?', s:[
+    {t:'What heap size is', b:'The memory Apex uses to hold objects during execution. 6MB synchronous (user is waiting), 12MB asynchronous (batch gets double for heavy processing). Exceeding it throws: System.LimitException: Apex heap size too large.'},
+    {t:'Most common causes', b:'Querying too many fields or records — SELECT * equivalent, no WHERE clause, no LIMIT. Holding large lists of full SObjects when only a few fields are needed. String concatenation in loops — each + creates a new String object.'},
+    {t:'Fixes', b:'Query only needed fields — never SELECT *. Always add WHERE and LIMIT. Process in Batch Apex chunks. Store IDs (String/Id) instead of full SObjects when you don\'t need all fields. String.join() instead of concatenation in loops.'},
+    {t:'Mental model', b:'Heap = your desk while working. 6MB = small desk for quick tasks. SELECT * = carrying the entire filing cabinet to your desk. Desk full = LimitException. Null out large collections when done: myList = null — eligible for garbage collection immediately.'}
+  ]},
+  {cat:'errors', deck:'prep', q:'Most common Apex and LWC errors — causes and fixes', s:[
+    {t:'Governor limit errors', b:'SOQL inside loops (Too many SOQL queries: 101), DML inside loops (Too many DML: 151), CPU time limit exceeded. Fix: bulkify — collect IDs before loops, one SOQL with IN clause outside, results in a Map, one DML on a List after the loop.'},
+    {t:'NullPointerException', b:'"Attempt to de-reference a null object" — accessing a field on a null object. Fix: null checks before accessing related fields. String name = (account.Contact__r != null) ? account.Contact__r.Name : \'\'. LWC: this.contact?.data?.fields?.Name?.value ?? \'Unknown\'.'},
+    {t:'INVALID_CROSS_REFERENCE_KEY', b:'ID in a lookup field doesn\'t exist, belongs to a different org (dev IDs ≠ prod IDs), was deleted, or is the wrong object type. Fix: validate incoming IDs before DML. Best practice: use External_ID__c for integration matching — stable across environments.'},
+    {t:'LWC-specific errors', b:'@wire not refreshing → import refreshApex, call after save. CustomEvent not reaching parent → add bubbles:true, composed:true. Component not in App Builder → set isExposed:true and correct targets in .js-meta.xml. Mixed DML → cannot DML Setup + non-Setup in same transaction → use @future for Setup DML.'}
+  ]},
+  {cat:'errors', deck:'prep', q:'Apex best practices — code structure, bulkification, config, error handling', s:[
+    {t:'Code structure', b:'One trigger per object — multiple triggers = unpredictable execution order. Trigger → Handler → Service → Selector. Triggers contain zero logic — only dispatch to handler. All SOQL lives in Selector class. All business logic in Service class.'},
+    {t:'Bulkification', b:'Never SOQL or DML inside loops. Set/Map patterns for pre-fetching. Query only fields you need. Always add LIMIT. Write code to handle 200 records minimum — triggers always run in bulk.'},
+    {t:'Config and constants', b:'Custom Metadata over hardcoded values. Named Credentials — never hardcode URLs or tokens in Apex. Constants class for magic strings/numbers. Comment WHY not WHAT — code shows what, comments explain decisions.'},
+    {t:'Exception and DML handling', b:'Never catch and swallow exceptions silently — always log meaningfully. Database.insert with allOrNone=false for bulk — check every SaveResult. without sharing in service layer only — document why. Always test positive AND negative scenarios.'}
+  ]},
+  {cat:'config', deck:'prep', q:'Custom Metadata vs Custom Settings — what is the key difference?', s:[
+    {t:'One-line summary', b:'Custom Settings: org-specific config data with hierarchy — values don\'t deploy, environment-specific, support DML from Apex. Custom Metadata: deployable config — records travel with deployments, version-controlled in Git, consistent across all environments.'},
+    {t:'Custom Settings unique features', b:'Hierarchy: User level overrides Profile level overrides Org level — most specific value for running user returned automatically. Supports DML from Apex at runtime (only one of the three that can be updated programmatically). Values are org-specific.'},
+    {t:'Custom Metadata unique features', b:'Records are metadata — deploy with your code automatically. Version-controlled in Git. Cannot DML from Apex — must deploy to change values. SOQL-queryable. Use for: integration endpoints, feature flags, routing rules, business rules.'},
+    {t:'Decision guide', b:'Different values per environment → Custom Setting. Different per user/profile → Custom Setting (Hierarchy type). Update config from Apex at runtime → Custom Setting (only one with DML). Config consistent everywhere + version controlled → Custom Metadata.'}
+  ]},
+  {cat:'config', deck:'prep', q:'Custom Settings vs Custom Labels vs Custom Metadata — the complete picture', s:[
+    {t:'Custom Labels', b:'Translatable text strings for UI display. Read only. Apex: Label.Name. LWC: @salesforce/label/c.Name. Only tool with translation support. Max 1000 chars, 5000 per org. No hierarchy, no DML, no numbers/booleans.'},
+    {t:'Custom Settings', b:'Runtime org-specific config. Hierarchy (User → Profile → Org). Supports DML from Apex. Values don\'t deploy. Different per environment. For API keys, rate limits, feature toggles that vary per environment.'},
+    {t:'Custom Metadata', b:'Deployable config records. Travel with deployments. Version controlled in Git. No DML from Apex. Same everywhere. SOQL queryable. For integration endpoints, feature flags, business rules — consistent logic that needs to travel with code.'},
+    {t:'Trick question answer', b:'"I need text different per language, different per environment, AND travels with deployment." No single tool does all three. Translation → Custom Label. Environment-specific → Custom Setting. Deployable → Custom Metadata. Use all three together — they complement each other.'}
+  ]},
+  {cat:'async', deck:'prep', q:'Platform Events — pub/sub model, publishing, subscribing, CDC, and limits', s:[
+    {t:'The pub/sub pattern', b:'System A publishes to Event Bus → delivers to System B, C, D simultaneously. If B is down → event queues, B processes when it recovers. Publisher doesn\'t know or care who subscribes. Loosely coupled.'},
+    {t:'Publishing — 3 ways', b:'Apex: EventBus.publish(new Order_Update__e(Status__c = \'Shipped\')). Flow: available as an action — no code needed. External system: POST to /services/data/v59.0/sobjects/Order_Update__e. Critical: if transaction rolls back, event is NOT delivered.'},
+    {t:'Subscribing — 4 ways', b:'1. Apex Trigger: trigger on EventName__e (after insert ONLY). 2. Flow (platform event trigger type). 3. LWC via lightning/empApi: subscribe(\'/event/Order_Update__e\', -1, callback). 4. External system via CometD long polling.'},
+    {t:'Platform Events vs CDC', b:'Platform Events: you manually publish. Custom payload. 24-hour event retention. CDC: Salesforce auto-publishes on record insert/update/delete. Field-level old/new values included. 72-hour retention. ReplayId: sequential ID — subscribers replay missed events within retention window.'}
+  ]},
+  {cat:'async', deck:'prep', q:'Continuation class — what is it and when do you use it?', s:[
+    {t:'What it is', b:'A mechanism for long-running async callouts from Visualforce or LWC — the browser waits for the response without a page reload or polling. Solves the 10-second synchronous callout timeout for slow external APIs (up to 60 seconds).'},
+    {t:'How it works', b:'JavaScript calls an Apex method that returns a Continuation object instead of a response. Salesforce pauses the user session and makes the callout asynchronously. When the response arrives, a callback Apex method is automatically invoked.'},
+    {t:'Limits', b:'Maximum continuation timeout: 60 seconds (vs 10 second sync callout limit). Max 3 parallel callouts per Continuation. Max callout timeout per callout: 120 seconds. Requires Salesforce Sites or Experience Cloud.'},
+    {t:'When to use', b:'External APIs that take 10-30 seconds where you need a synchronous-feeling experience. Product recommendation APIs, complex analytics APIs, slow ERP queries. For LWC: Platform Cache + Queueable pre-fetch is usually simpler.'}
+  ]},
+  {cat:'integration', deck:'prep', q:'API retry logic — classify failures, handle CORS, auth, and transient errors', s:[
+    {t:'Classify before you retry', b:'Transient → retry with backoff: timeout, 500, 503, 429 rate limited. Permanent → fix root cause, never retry: CORS, missing whitelist, 400 bad payload, 403, wrong URL. Auth (401) → refresh token first, then retry ONCE.'},
+    {t:'CORS errors', b:'CORS only happens in browser-to-API calls. Never in Apex-to-API calls. LWC → External API directly = CORS possible ❌. LWC → Apex → External API = CORS impossible ✅. Cannot retry CORS — fix the architecture first.'},
+    {t:'Remote Site Settings', b:'Every external endpoint must be whitelisted or callout fails: "Unauthorized endpoint, please check Remote Site Settings." Use Named Credentials to avoid this entirely — whitelist handled automatically.'},
+    {t:'Queueable retry pattern', b:'APIRetryQueueable: stores endpoint, payload, attemptNumber, maxAttempts. On transient failure: System.enqueueJob(new APIRetryQueueable(..., attempt+1)). On max attempts: write to dead-letter queue, fire Slack/email alert.'}
+  ]},
+  {cat:'integration', deck:'prep', q:'Why are User and PermissionSet "Setup objects"? What is the Mixed DML rule and the fix?', s:[
+    {t:'Setup vs non-setup', b:'Setup objects configure the platform: User, PermissionSet, PermissionSetAssignment, Profile, Group. Non-setup are business data: Account, Contact, Opportunity, Case, custom objects.'},
+    {t:'The Mixed DML rule', b:'"DML operation INSERT not allowed on Setup object inside a transaction that has already modified a non-setup object." Cannot DML both in the same synchronous transaction — Salesforce isolates setup changes to prevent inconsistent security state.'},
+    {t:'When you hit it', b:'Creating a test user AND inserting an Account in the same test method. Assigning a PermissionSet to a User after updating a Contact in the same trigger. Any scenario mixing setup + non-setup DML in one transaction.'},
+    {t:'The fix', b:'Use @future for the Setup object DML — @future runs in a separate transaction context. In test classes: use System.runAs() which creates an isolated context for user creation. Never mix setup + non-setup DML in the same synchronous transaction.'}
+  ]},
+  {cat:'integration', deck:'prep', q:'REST API fundamentals + Basic Auth vs OAuth 2.0 — full comparison', s:[
+    {t:'REST fundamentals', b:'GET (read), POST (create), PUT/PATCH (update), DELETE (remove). Stateless: every request carries all needed information — server remembers nothing between calls. Resources identified by URLs, data usually JSON, HTTP status codes communicate results.'},
+    {t:'Basic Auth problems', b:'Sends username + password Base64-encoded with EVERY request. Base64 is NOT encryption — trivially decoded. One intercepted request = credentials permanently compromised. No expiry, no scope control (all or nothing), cannot revoke without changing password.'},
+    {t:'OAuth 2.0 advantages', b:'Exchange credentials ONCE for short-lived Access Token (1-2 hrs) + long-lived Refresh Token. Token travels with requests — if intercepted, expires and is scoped to specific actions only. Revocable without changing credentials. Fine-grained scope control.'},
+    {t:'OAuth grant types', b:'Client Credentials: server-to-server, no user — most common for integrations. Authorization Code: user grants app access (the "Connect to Salesforce" button flow). JWT Bearer: Salesforce-to-Salesforce, no login screen. Named Credentials handles token management, refresh, and storage automatically.'}
+  ]},
+  {cat:'lwc', deck:'prep', q:'LWC core concepts — component files, lifecycle hooks, wire service, parent-child communication', s:[
+    {t:'Component files', b:'myComponent.html (template), myComponent.js (controller), myComponent.css (scoped styles), myComponent.js-meta.xml (isExposed:true to show in App Builder, targets for lightning__RecordPage etc). Shadow DOM provides style isolation.'},
+    {t:'Lifecycle hooks', b:'constructor(): initialise private vars, don\'t access DOM yet. connectedCallback(): component in DOM, safe for wire subscriptions. disconnectedCallback(): cleanup, unsubscribe empApi. renderedCallback(): after each render, guard with a flag to avoid infinite loops.'},
+    {t:'Wire service', b:'@wire(getRecord, { recordId: \'$recordId\', fields: [FIELDS] }) record — $ prefix makes it reactive, re-executes when property changes. Returns { data, error }. After DML: call refreshApex(this.wiredProperty) to refresh stale wire data.'},
+    {t:'Parent-child communication', b:'Parent → Child: HTML attributes (@api property in child). Child → Parent: dispatchEvent(new CustomEvent(\'eventname\', { detail, bubbles:true, composed:true })). Sibling: use parent as mediator or Lightning Message Service.'}
+  ]},
+  {cat:'lwc', deck:'prep', q:'Dynamic SOQL — what is it, when to use it, and how to prevent SOQL injection?', s:[
+    {t:'What it is', b:'A SOQL query built as a String at runtime. Used when: query fields/objects are determined at runtime, filter conditions vary based on user input, building generic query utilities. Database.query(queryString) executes it.'},
+    {t:'SOQL Injection — P0 security risk', b:'Concatenating user input directly allows an attacker to manipulate the WHERE clause and return ALL records — full data exfiltration. Example: input = "\' OR Name != NULL AND Name != \'" makes the query return every record. Severity: CRITICAL.'},
+    {t:'Security fixes', b:'Minimum: String.escapeSingleQuotes(userInput) — prevents basic injection. Better: use :variable binding in static SOQL — binding is inherently safe. Best: whitelist validation — validate input against known allowed values before including in query.'},
+    {t:'Prevention', b:'Add PMD Apex SOQL injection rule to CI/CD pipeline — catches it at PR stage before production. Also applicable: if user input should only be a picklist value, validate it against Schema.DescribeFieldResult.getPicklistValues() before use.'}
+  ]},
+  {cat:'lwc', deck:'prep', q:'How do you call a Flow from LWC? 4 methods and their use cases.', s:[
+    {t:'4 methods', b:'1. lightning-flow component: embed screen flow inline (most common). 2. NavigationMixin: navigate user to flow on a new page. 3. Modal pattern: lightning-flow inside a popup modal. 4. Apex invocation (Flow.Interview): call autolaunched flow from backend — no UI shown.'},
+    {t:'lightning-flow pattern', b:'<lightning-flow flow-api-name="My_Flow" flow-input-variables={inputVars} onstatuschange={handleStatusChange}>. Input variables: [{name: \'recordId\', type: \'String\', value: this.recordId}]. Names are CASE-SENSITIVE — must match exactly.'},
+    {t:'Status and outputs', b:'Status values: STARTED, FINISHED, FINISHED_SCREEN, PAUSED, ERROR. Only read outputVariables when status === \'FINISHED\': outputs.find(v => v.name === \'createdCaseId\')?.value. After flow finishes: refreshApex(this.wiredData) to reflect record changes.'},
+    {t:'Which to use when', b:'lightning-flow: wizard embedded in page. NavigationMixin: standalone flow on own page. Modal: popup wizard. Apex invocation: autolaunched flows only, background processing, return output values to Apex then to LWC.'}
+  ]},
+  {cat:'triggers', deck:'prep', q:'Triggers — what are they, before vs after, and 3 real examples', s:[
+    {t:'Before vs after', b:'Before triggers: modify record values in memory before saving — no extra DML needed. Good for: field defaulting, validation, format fixing. After triggers: record has an ID. Good for: creating child records, making async callouts, updating related records.'},
+    {t:'Example 1 — before insert: field defaulting', b:'Auto-populate Region__c based on BillingState when a new Account is inserted. Direct field assignment on Trigger.new in before context — no DML needed. Use a Map for BillingState → Region lookup to avoid if/else chains.'},
+    {t:'Example 2 — after update: react to stage change', b:'When Opportunity Stage changes to Closed Won, create a Task for the account manager. Use Trigger.oldMap to detect changes: if StageName changed AND new value is \'Closed Won\'. Collect tasks in a List, single insert outside the loop.'},
+    {t:'Example 3 — after insert: async external callout', b:'When a new Lead is created, enqueue a Queueable to call an external enrichment API. Never make callouts synchronously in triggers. Collect IDs, pass to Queueable implements Database.AllowsCallouts.'}
+  ]},
+  {cat:'triggers', deck:'prep', q:'Trigger context variables — Trigger.new, Trigger.old, Trigger.newMap, Trigger.oldMap — availability by context', s:[
+    {t:'Trigger.new', b:'List of new record versions. Available on: insert, update, undelete. Can modify in BEFORE triggers only — read-only in after triggers. In before insert: no IDs yet, so newMap is unavailable.'},
+    {t:'Trigger.old', b:'List of old record versions before changes. Available on: update, delete. NOT available on insert (no "before" version exists). Use for change detection: opp.StageName != Trigger.oldMap.get(opp.Id).StageName.'},
+    {t:'Trigger.newMap / Trigger.oldMap', b:'Map versions keyed by record ID. Same availability as Trigger.new/Trigger.old respectively. newMap not available in before insert (no IDs yet). Use for O(1) lookups, change detection, building parent ID sets.'},
+    {t:'Availability table', b:'Before Insert: new only. After Insert: new + newMap. Before/After Update: new + newMap + old + oldMap. Before/After Delete: old + oldMap. After Undelete: new + newMap.'}
+  ]},
+  {cat:'oop', deck:'prep', q:'Polymorphism in Apex — interfaces, virtual classes, abstract classes. When do you use each?', s:[
+    {t:'Interface', b:'A contract — defines method signatures with NO implementation. Any class that implements it MUST provide all methods. Use when: multiple unrelated classes should share the same API (all payment processors must have processPayment()).'},
+    {t:'Virtual class', b:'A class that CAN be extended. Methods can have default implementations that subclasses MAY override. Parent class CAN be instantiated directly. Use when: you want to provide default behaviour that subclasses can optionally customise.'},
+    {t:'Abstract class', b:'A class that MUST be extended — cannot be instantiated directly. Can have both implemented methods (shared logic) AND abstract methods (subclasses MUST implement). Use when: related classes share some code but certain methods MUST be customised.'},
+    {t:'When to use which', b:'Interface: multiple UNRELATED classes need a shared contract (different payment providers, notification channels). Abstract: related classes share code but each MUST implement certain methods (BaseTriggerHandler). Virtual: sensible defaults that most subclasses use as-is.'}
+  ]},
+  {cat:'career', deck:'prep', q:'Salary negotiation — how to get to ₹15L–₹18L from current ₹7.53L?', s:[
+    {t:'The anchor problem', b:'Accenture HR uses current salary as an anchor. Revealing ₹7.53L leads to a 30-50% hike offer (₹9.8L–₹11.3L). You need a 139% hike to reach ₹18L. Strategy: break the anchor entirely — never reveal current salary first.'},
+    {t:'3 levers', b:'1. Never reveal current salary first: "I\'m targeting ₹16L–₹18L fixed based on the role\'s scope." 2. Frame as market rate: "Market rate for Apex + LWC + integrations + Python + Copado in a design-led role is ₹14L–₹18L." 3. Competing offer — single most powerful lever.'},
+    {t:'If HR insists', b:'"My current package doesn\'t reflect the full scope of what I bring — I\'ve been in a narrower role. I\'d rather anchor this to market rate for this skill set." Always negotiate FIXED salary, not CTC.'},
+    {t:'Realistic outcomes', b:'Reveals ₹7.53L, no negotiation → ₹9.5L–₹11L. Doesn\'t reveal salary, asks ₹16L–₹18L, performs well → ₹13L–₹15L. Has competing offer at ₹13L+ → ₹15L–₹17L. Variable + joining bonus ≠ guaranteed income — always focus on fixed.'}
+  ]},
+  {cat:'career', deck:'prep', q:'What gaps exist in standard prep? The 5 most likely interview questions for Teju.', s:[
+    {t:'Gaps in standard prep', b:'Copado underprepared: needs pipeline terminology, promotions, back-promotions, quality gates. Python surface-level: error handling, retry logic, scheduling, secrets management. No Agentforce/Salesforce AI awareness. Architecture scenarios need Accenture framing.'},
+    {t:'More gaps', b:'No Agile section — JD explicitly says Agile; managerial rounds test sprint planning, estimation, story pointing. No stakeholder communication prep — panel rounds include delivery leads. No hands-on Python — may be asked to write a script live.'},
+    {t:'5 most likely questions', b:'1. Design end-to-end Salesforce ↔ ERP integration (REST, auth, error handling, retry). 2. Three teams on same org — Git and Copado deployment strategy. 3. High volume lead ingestion (Batch, dedup, routing). 4. LWC page loading slowly — diagnose and fix. 5. Trigger causing CPU limit in production.'},
+    {t:'How to practice', b:'Set timer for 8 minutes per question. Speak answer ALOUD — not in your head. Draw architecture on paper while explaining. Record yourself and watch back for gaps. Goal: build the REFLEX of structuring thinking before speaking — not memorising answers.'}
+  ]}
+];
+
+const ARCH_CARDS = [
+  {cat:'t1', deck:'arch', q:'Customer portal for partners: assigned accounts, support cases, and ERP order tracking. Design the full solution.', s:[
+    {t:'Identity & access', b:'Experience Cloud with Partner Community license. SSO via SAML 2.0. OWD Private on Account + sharing rules scoped to assigned accounts only. Minimum access profile for portal users — no admin profile.'},
+    {t:'ERP order status', b:'Don\'t replicate all ERP data. LWC component makes Apex callout → Named Credential → ERP REST. Cache in Platform Cache (10-min TTL) to avoid hammering ERP on each load.'},
+    {t:'Case submission', b:'Screen Flow on Experience Cloud page. Pre-fills Contact and Account from logged-in user context. Entitlements and Milestones for SLA tracking. Auto-response email template via Email-to-Case rule.'},
+    {t:'Security checklist', b:'HTTPS + CSP headers in Experience Cloud. No admin profile for portal users. Minimum permission sets. Audit log on Case creation and Account view for compliance.'}
+  ]},
+  {cat:'t1', deck:'arch', q:'50M record org: reports timing out, page loads slow, SOQL hitting limits. Walk through your approach.', s:[
+    {t:'Diagnose first', b:'EXPLAIN PLAN in Developer Console — look for TableScan. Check debug logs for "Maximum SOQL rows". Use Salesforce Optimizer. Never guess — measure first.'},
+    {t:'Indexing', b:'Request custom indexes on high-cardinality WHERE clause fields via Salesforce Support. Avoid negative operators (!=, NOT IN) — they cannot use indexes and always cause full table scans.'},
+    {t:'Skinny tables + archival', b:'Request Skinny Tables from Salesforce Support for the most queried objects. Define data lifecycle policy — records > 3 years old → Big Objects or external storage.'},
+    {t:'Report fixes', b:'Always filter by indexed fields. Add CreatedDate range to every report. Enable Async Report Execution for large reports. Replace operational dashboards with pre-aggregated Analytic Snapshots.'}
+  ]},
+  {cat:'t1', deck:'arch', q:'Single Salesforce org for 3 business units with different objects, processes, and access.', s:[
+    {t:'Naming convention', b:'Prefix ALL custom objects, fields, classes, and flows per BU: BU1_, BU2_, BU3_. Establish governance naming standards in a wiki BEFORE any code is written.'},
+    {t:'Profiles vs permission sets', b:'One base Profile per BU (Minimum Access). ALL granular permissions in Permission Sets and Permission Set Groups. Record Types per BU on shared objects drive page layouts and picklist values.'},
+    {t:'Automation separation', b:'Custom Metadata Type BU_Config__mdt controls which automations are active per BU. Flows and Apex check this before executing. Separate Flow folders per BU.'},
+    {t:'Role hierarchy', b:'Each BU gets its own Role subtree. BU1 VP → BU1 Manager → BU1 Rep. BUs cannot see each other\'s hierarchy. OWD Private on all shared objects.'}
+  ]},
+  {cat:'t1', deck:'arch', q:'200K leads/day from 12 channels. Deduplicate, enrich, score, and route each lead.', s:[
+    {t:'Ingestion layer', b:'12 channels → middleware (MuleSoft/Boomi) with normalised canonical schema → Salesforce. Never call Salesforce directly from 12 separate systems — you\'ll have 12 integration patterns to maintain.'},
+    {t:'Deduplication', b:'Duplicate + Matching Rules for real-time prevention. Fuzzy match on Email + Phone + Company. For enterprise scale: MDM tool (Informatica/Reltio) in middleware BEFORE records enter Salesforce.'},
+    {t:'Enrichment (async only)', b:'Publish LeadCreated__e Platform Event on insert. Subscriber Queueable Apex calls enrichment API. Enrichment_Status__c = Pending / Completed / Failed. Retry logic in Queueable handles failures.'},
+    {t:'Scoring & routing', b:'Queueable Apex calculates score after enrichment completes. Score stored in Lead_Score__c. Assignment Rules on Score Band + Lead Source + Geography. Complex routing → Apex Routing_Service called from Flow.'}
+  ]},
+  {cat:'t1', deck:'arch', q:'Opportunity Closed Won → SAP creates invoice. Real-time, fault-tolerant, auditable.', s:[
+    {t:'Architecture pattern', b:'Salesforce → Platform Event → Middleware (MuleSoft/Azure) → SAP. Platform Event decouples Salesforce from SAP. If SAP is down, event queued for up to 72 hours. Never call SAP synchronously from a trigger.'},
+    {t:'Salesforce side', b:'Apex trigger AFTER UPDATE: if Stage = \'Closed Won\', publish OpportunityClosedWon__e. Store Integration_Status__c on Opportunity (Pending/Sent/Acknowledged/Failed). Updated via callback API from SAP.'},
+    {t:'Fault tolerance', b:'Platform Events have replay ID — middleware replays from last processed event on restart. Zero message loss. Dead-letter queue + Slack alert for failed invoices after max retries.'},
+    {t:'Auditability', b:'Integration_Log__c: event ID, payload hash, SAP response code, timestamp, retry count. Lightning dashboard showing success/failure rates, average processing time, failed invoice queue for ops team.'}
+  ]},
+  {cat:'t1', deck:'arch', q:'Migrate 10M records from a legacy CRM without disrupting live operations.', s:[
+    {t:'Pre-migration', b:'Data profiling: map legacy schema to Salesforce schema. Data quality audit BEFORE loading — clean data first, not after. Decide scope: migrate active records from last 3 years only if possible.'},
+    {t:'Delta + cutover strategy', b:'Phase 1: historical load (disable triggers/validations via bypass flag). Phase 2: delta sync on "last modified" timestamp. Phase 3: cutover weekend — final delta, freeze legacy writes, switch users.'},
+    {t:'Tools', b:'Bulk API 2.0 for 1M+ records (async, poll for completion). Salesforce Data Loader CLI for < 1M. ETL tools (Informatica, MuleSoft Batch) for complex transformations.'},
+    {t:'External ID strategy', b:'Add Legacy_ID__c (External ID, unique) to every migrated object. Use upsert — not insert — for delta loads. Preserves referential integrity across related objects. Rollback: Bulk API delete by job ID.'}
+  ]},
+  {cat:'t1', deck:'arch', q:'Notification system for email, SMS, and Slack based on record changes.', s:[
+    {t:'Configuration-driven design', b:'Notification_Rule__mdt: Object_API_Name__c, Trigger_Condition__c, Channel__c (Email/SMS/Slack), Recipient_Logic__c. New rules = metadata deploy, not code. No hardcoded rules ever.'},
+    {t:'Change detection', b:'Salesforce Change Data Capture (CDC) on key objects — captures field-level old/new values, publishes to event bus. Best for cross-system fan-out. For in-process: after-save Flow or Apex trigger.'},
+    {t:'Channel adapters', b:'Queueable NotificationDispatcher reads rules, resolves recipients, dispatches: EmailAdapter (SingleEmailMessage), SMSAdapter (Twilio via Named Credential), SlackAdapter (Incoming Webhook). Each adapter is independent.'},
+    {t:'Throttling', b:'Check last_notified__c timestamp — don\'t re-send same notification within 1-hour window. Platform Events with replay ID for exactly-once delivery. Alert ops if notification failure rate spikes.'}
+  ]},
+  {cat:'t2', deck:'arch', q:'8 external systems need to exchange data with Salesforce — point-to-point vs middleware?', s:[
+    {t:'The math', b:'Point-to-point with n systems = n(n-1)/2 connections. 8 systems P2P = 28 connections. With middleware = 8. P2P becomes unmaintainable fast — a schema change in one system requires updating multiple integrations.'},
+    {t:'Use middleware when', b:'4+ systems sharing data bidirectionally. Multiple systems need the same data in different formats. Centralised retry, monitoring, audit, and rate limiting are required.'},
+    {t:'P2P is acceptable when', b:'Simple unidirectional, low-volume sync (e.g. nightly file). Startup context with 2-3 systems. Strict budget constraint. Don\'t over-engineer early.'},
+    {t:'For 8 systems', b:'Middleware. Define a canonical data model at the hub. Each system maps to/from canonical — not to each other\'s schemas. Salesforce is one node among 8. Every system speaks to the hub.'}
+  ]},
+  {cat:'t2', deck:'arch', q:'External system needs Account updates but is sometimes unavailable for hours. Design the integration.', s:[
+    {t:'Pattern: durable subscription', b:'Salesforce Change Data Capture (CDC) on Account. External system subscribes via CometD with a durable subscription — stores last replay ID.'},
+    {t:'72-hour replay', b:'When external system recovers, it replays from its stored replay ID. Salesforce retains CDC events for 72 hours — no polling needed, no message loss.'},
+    {t:'If 72 hours is insufficient', b:'Platform Events + Outbox__c object: Apex subscriber writes event to custom Outbox object. External system polls Outbox via REST when it recovers, marks records Processed__c = true. Scheduled Apex purges old processed records.'},
+    {t:'Exactly-once delivery', b:'Include Event_UUID__c in every event. External system stores processed UUIDs in its own dedup table. Prevents double-processing on replay.'}
+  ]},
+  {cat:'t2', deck:'arch', q:'Bidirectional sync between Salesforce and ERP. Both systems can update the same record. Prevent loops and conflicts.', s:[
+    {t:'Infinite loop prevention', b:'Add Synced_From_ERP__c boolean field. Trigger skips outbound callout when running user is IntegrationUser OR Synced_From_ERP__c = true. ERP does the same with "Source=Salesforce" flag on updates coming from Salesforce.'},
+    {t:'Conflict resolution', b:'Define system of record per field — Salesforce owns Opportunity stage, ERP owns pricing. Cross-owned field conflicts go to a human review queue. Never let two systems autonomously resolve the same conflict.'},
+    {t:'Timestamp-based resolution', b:'Include Last_Modified_Date in every sync payload. Whichever system has the more recent timestamp wins ("last write wins"). Store Last_Synced_Version__c (ETag from ERP) on each Salesforce record.'},
+    {t:'Implementation', b:'Before writing ERP update to Salesforce: check if ERP version = Salesforce\'s stored version — safe to update. If not, conflict. Store Last_Synced_At__c to track sync history.'}
+  ]},
+  {cat:'t2', deck:'arch', q:'Single page needs 5 external APIs, each taking 5–15 seconds. How do you make it performant?', s:[
+    {t:'Problem', b:'Serial callouts = 25–75 seconds. Salesforce has a 10-second callout timeout per request. This is an architecture problem, not a tuning problem.'},
+    {t:'Parallel Queueable fan-out', b:'Enqueue 5 separate Queueable jobs simultaneously. Results stored in Platform Cache keyed by recordId + apiName. LWC polls a status endpoint every 2 seconds until all 5 results are cached.'},
+    {t:'Better: pre-computation', b:'Call APIs when record is SAVED, not on page load. Store results in custom fields or ApiResult__c child object. Page loads instantly from Salesforce data. Background refresh every 15 minutes.'},
+    {t:'If real-time is non-negotiable', b:'Heroku/AWS Lambda aggregator: one endpoint Salesforce calls once, which internally calls all 5 APIs in parallel and returns aggregated response. Respects Salesforce\'s timeout at the Salesforce level.'}
+  ]},
+  {cat:'t2', deck:'arch', q:'Integration intermittently failing in production. No visibility. Design proper observability.', s:[
+    {t:'Immediate triage', b:'Enable Debug Logs for the integration running user (FINEST level). Check Shield Event Monitoring if licensed. Search for exceptions in downloaded logs.'},
+    {t:'Integration_Log__c design', b:'Fields: Correlation_ID, Direction, System_Name, Request_Payload (32K), Response_Payload, HTTP_Status_Code, Error_Message, Duration_ms, Timestamp. Write in finally block — ALWAYS, regardless of success or failure.'},
+    {t:'Alerting', b:'Flow or Apex: if Integration_Log__c created with Status=Failed, send Slack/email immediately. Aggregate alert if error rate > 5% in any 15-minute window → P1 incident.'},
+    {t:'Correlation IDs', b:'Generate UUID at start of every transaction. Pass as X-Correlation-ID HTTP header to external system. External system logs this ID too. Now you can trace end-to-end across both system logs.'}
+  ]},
+  {cat:'t2', deck:'arch', q:'Partner sends 100K+ record CSV files nightly. Design the full ingestion pipeline.', s:[
+    {t:'File arrival', b:'Partner drops CSV to SFTP/S3. Middleware listener (Lambda/MuleSoft) detects file and triggers pipeline. Never have Salesforce consume an SFTP directly.'},
+    {t:'Pipeline steps', b:'1. Validate (headers, row count, encoding). 2. Transform (map columns to SF field API names, clean phone/email). 3. Split into 10K-row chunks. 4. Bulk API 2.0 upsert by External_ID. 5. Report.'},
+    {t:'Error handling', b:'Row-level errors captured in Bulk API job results. Log to Integration_Log__c. Don\'t fail entire file for 2% row errors — alert only if failure rate > 10%.'},
+    {t:'Reporting', b:'Email summary to data team: successes, failures, duplicates. Failed rows written to error CSV with reason codes for manual review.'}
+  ]},
+  {cat:'t2', deck:'arch', q:'Design an idempotent integration so retrying a failed call never creates duplicates.', s:[
+    {t:'Idempotency key pattern', b:'Caller sends a unique UUID as Idempotency-Key HTTP header on first attempt. On retry, caller sends THE SAME key. Salesforce checks if already processed.'},
+    {t:'Idempotency_Store__c', b:'Fields: Key__c (External ID, unique), Status__c (Processing/Completed/Failed), Result_Record_ID__c. On each request: check key → if Completed return stored ID. If Processing return 202. If not found: create + execute.'},
+    {t:'Simpler alternative', b:'Add External_ID__c field (unique, external ID) to target object. Use API upsert by External ID instead of insert. Upsert is inherently idempotent — same key always touches same record.'},
+    {t:'Implementation', b:'Logic lives in a @RestResource Apex class. Idempotency check runs BEFORE any DML. External ID upsert covers 90% of cases without needing full Idempotency_Store__c infrastructure.'}
+  ]},
+  {cat:'t3', deck:'arch', q:'Insurance data model: Policies, Claims, Coverages, and Beneficiaries.', s:[
+    {t:'Object relationships', b:'Policy__c → Account (lookup). Coverage__c → Policy__c (master-detail — no meaning without Policy, rollup summaries needed). Beneficiary__c → Policy__c (master-detail — inherits sharing, cascade delete appropriate).'},
+    {t:'Claims relationship', b:'Claim__c → Policy__c is a LOOKUP, not master-detail. Claims have independent lifecycle — can outlive a policy, need independent sharing rules, may link to multiple policies in group claims.'},
+    {t:'Key fields', b:'Policy: Policy_Number__c (unique, external ID), Effective_Date__c, Expiry_Date__c, Premium__c. Coverage: Coverage_Type__c, Coverage_Limit__c, Deductible__c. Claim: Claim_Number__c (external ID), Incident_Date__c, Claim_Amount__c, Status__c.'},
+    {t:'Compliance', b:'Shield Platform Encryption on SSN if stored. Field History Tracking on Policy Status, Premium, and Claim Status. Record Types: Personal Policy vs Commercial Policy — different page layouts, picklist values, validation rules.'}
+  ]},
+  {cat:'t3', deck:'arch', q:'Custom object with 30M records. List views load slowly, reports time out. Causes and fixes.', s:[
+    {t:'Root causes', b:'List view with no filter = full table scan on 30M rows. Reports without selective date filters trigger 120-second query timeout. Sharing recalculation bloat if OWD is Private with many rules.'},
+    {t:'List view fix', b:'Add mandatory filters (Status = Active, CreatedDate = LAST_30_DAYS). Use scoping filters — users can\'t run unfiltered views. Request custom index via Salesforce Support for commonly filtered fields.'},
+    {t:'Report fix', b:'Always include CreatedDate or another indexed date filter. Enable Async Report Execution for large reports. Replace operational dashboards with Analytic Snapshots (pre-aggregated data).'},
+    {t:'LDV best practices', b:'Partition data access by role: reps only see records they own (OWD Private). Archive records > 2 years to Big Objects or external storage. Skinny table request for most queried field combinations.'}
+  ]},
+  {cat:'t3', deck:'arch', q:'Master-detail vs lookup — when do you choose each? Scenario where wrong choice caused problems.', s:[
+    {t:'Use master-detail when', b:'Child has no meaning without the parent. You need rollup summaries on parent. Cascade delete is desired. Child should inherit parent\'s sharing/OWD settings.'},
+    {t:'Use lookup when', b:'Child can exist independently. Child has its own OWD and sharing rules. You might change the parent (reparenting at scale is dangerous with MD). Child needs to link to multiple parents.'},
+    {t:'Real scenario — wrong choice', b:'Client modelled Case → Attachment as master-detail. 5M attachments. Needed to transfer attachments between Cases (reparenting). Every reparent triggered sharing recalculation on all children → lock timeouts and CPU exceptions during bulk transfers.'},
+    {t:'The fix', b:'Converted to Salesforce Files (ContentDocumentLink) — a junction object pattern. Files can be linked to multiple records simultaneously. No master-detail dependency, no sharing recalculation on reparent.'}
+  ]},
+  {cat:'t3', deck:'arch', q:'Store PII — SSNs, bank account numbers. Design storage, access control, and audit trail.', s:[
+    {t:'Shield Platform Encryption', b:'AES-256 encryption at rest. Deterministic encryption for fields you need to query (same text → same ciphertext). Probabilistic for display-only fields (more secure, not queryable). BYOK for maximum control via AWS KMS or Azure Key Vault.'},
+    {t:'Access control', b:'FLS: SSN/bank fields hidden by default on all profiles. Only compliance officers get a Permission Set exposing them. LWC shows "***-**-1234" by default — Reveal button calls Apex that logs access before returning the full value.'},
+    {t:'Audit trail', b:'Shield Event Monitoring captures every field view, export, API query. PII_Access_Log__c: user, timestamp, IP address, record ID — written every time SSN is revealed via the UI. Export to Splunk/SIEM monthly.'},
+    {t:'Data minimisation', b:'Store last 4 digits of SSN instead of full number where downstream allows. Don\'t store what you don\'t need. Retention: audit logs per compliance requirement (often 7 years).'}
+  ]},
+  {cat:'t3', deck:'arch', q:'Accounts that are both customers AND vendors. Model this without duplicate records.', s:[
+    {t:'Option 1: boolean flags (recommended)', b:'Keep one Account record. Add Is_Customer__c and Is_Vendor__c checkboxes. Separate page layout sections — Customer fields visible to Sales via FLS, Vendor fields visible to Procurement via FLS. Clean, no duplicates.'},
+    {t:'Option 2: record types', b:'Record Types: Customer, Vendor, Customer_and_Vendor. Simpler but less flexible — doesn\'t handle accounts that transition between roles cleanly. Can\'t easily have two separate contracts.'},
+    {t:'Option 3: role junction object', b:'Account_Role__c master-detail to Account. Fields: Role__c, Effective_Date__c, Contract__c. Most flexible — one account can have multiple roles over time with separate contracts and dates.'},
+    {t:'Recommendation', b:'Start with boolean flags. Migrate to Role junction object only if role-specific data becomes complex and separate contracts/processes per role are required. Don\'t over-engineer upfront.'}
+  ]},
+  {cat:'t4', deck:'arch', q:'Design the security model: internal reps, managers, partner users, portal users, integration service account.', s:[
+    {t:'OWD settings', b:'Account, Opportunity, Case: Private. Contact: Controlled by Parent. Lead: Private. Open up selectively with sharing rules — not with permissive OWD.'},
+    {t:'Role hierarchy', b:'CEO → Regional VP → Sales Manager → Sales Rep (internal). Partner roles: separate subtree under "Partner" node. Customer portal: own subtree. Integration user: no role hierarchy needed — system user only.'},
+    {t:'Profiles', b:'Internal Sales Rep: Minimum Access + core object access. Partner Community User: restricted to assigned accounts + Case create. Customer Community User: own Cases only. Integration: Minimum Access + Integration_PS only.'},
+    {t:'Permission sets', b:'PS: Internal_Sales_Full — CRU on core sales objects. PS: Partner_Portal_Access — Read on assigned Accounts, Create on Cases. PS: Integration_API_Access — CRU on specific objects only, API Enabled, no UI access.'}
+  ]},
+  {cat:'t4', deck:'arch', q:'Developer wants "without sharing" approved because code "needs all records". How do you evaluate this?', s:[
+    {t:'What it means', b:'The class executes without enforcing the running user\'s sharing rules — sees ALL records regardless of OWD, hierarchy, or sharing. Does NOT bypass FLS or CRUD — only record-level sharing is affected.'},
+    {t:'Ask first', b:'WHY does it need all records? Is this a background system process (batch, scheduled) or user-facing? Could we pass specific record IDs instead of querying everything? Is the developer working around a broken sharing model?'},
+    {t:'Acceptable cases', b:'Batch Apex running as system user for aggregation/archival. Integration callbacks updating records based on external events. @InvocableMethod used by admin-only Flow with no user-facing exposure.'},
+    {t:'Reject when', b:'User-triggered action where returning all records could expose sensitive data. Developer is using it to work around a broken sharing model — fix the sharing model instead. Callable from Experience Cloud or public context.'}
+  ]},
+  {cat:'t4', deck:'arch', q:'Dynamic SOQL concatenating user input without escaping found in production. How serious and what do you do?', s:[
+    {t:'Severity: CRITICAL — P0', b:'This is a SOQL Injection vulnerability. A malicious user can manipulate the WHERE clause to return ALL records regardless of sharing — complete data exfiltration. If user-accessible, treat as an active security incident.'},
+    {t:'Immediate actions', b:'1. Identify all call paths — is it user-accessible? 2. If yes: take the page/endpoint offline or add input validation layer immediately. 3. Check Event Monitoring logs for unusual query patterns — it may already have been exploited.'},
+    {t:'The fix', b:'Minimum: String.escapeSingleQuotes(userInput). Better: use :variable binding in static SOQL. Best: whitelist validation — validate input against expected values before including in query.'},
+    {t:'Prevention', b:'Add PMD Apex SOQL injection rule to CI/CD pipeline — catches it at PR stage before production. Make it a build-breaking violation.'}
+  ]},
+  {cat:'t4', deck:'arch', q:'Integration user has System Administrator profile. Risks and how to fix it.', s:[
+    {t:'Risks', b:'Blast radius: if credentials are compromised, attacker has full org access — read all data, modify records, install packages, change security settings. Compliance failure: violates principle of least privilege (SOC2, ISO27001, GDPR).'},
+    {t:'Audit risk', b:'Sysadmin profile bypasses sharing rules in some contexts — can\'t distinguish between legitimate admin actions and integration-caused changes in audit logs. Integration code bugs can affect any record in the org.'},
+    {t:'Fix', b:'Create Integration_Service_Profile (Minimum Access base). Create Integration_PS with CRUD only on objects the integration touches. API Enabled, Password Never Expires, no UI access. Test in sandbox before swapping.'},
+    {t:'Credential security', b:'Use Named Credential or OAuth 2.0 JWT flow — eliminate username/password storage in external systems. Enable IP whitelisting — integration user can only authenticate from middleware\'s IP range.'}
+  ]},
+  {cat:'t4', deck:'arch', q:'Design field-level encryption for sensitive data in Salesforce. What are the trade-offs?', s:[
+    {t:'Shield Platform Encryption', b:'AES-256 at rest. Deterministic: same plaintext → same ciphertext (queryable in WHERE, less secure). Probabilistic: different ciphertext each time (more secure, NOT queryable/searchable).'},
+    {t:'Trade-offs', b:'Probabilistic fields can\'t be in SOQL WHERE clauses or Salesforce Search. Formula fields can\'t reference encrypted fields. Rollup summaries can\'t aggregate encrypted fields. Some workflow triggers on encrypted fields unsupported.'},
+    {t:'BYOK (Bring Your Own Key)', b:'Customer holds master encryption key outside Salesforce (AWS KMS, Azure Key Vault). Salesforce derives a tenant secret from it. If Salesforce is breached, data is unreadable without customer\'s key.'},
+    {t:'Key rotation', b:'Re-encrypt all data when key is rotated. Plan for a maintenance window on large orgs — rotation on a 50M record org can take hours. Schedule during low-traffic periods.'}
+  ]},
+  {cat:'t5', deck:'arch', q:'3 dev teams on same org, deployments overwriting each other. Fix the Git and Copado strategy.', s:[
+    {t:'Git strategy: Gitflow', b:'main = production state. develop = integration branch. feature/team-name branches for each team. Never commit directly to main or develop. Mandatory PR + peer review + CI checks before merging to develop.'},
+    {t:'Sandbox strategy', b:'Dedicated Developer Sandbox per developer/team. Integration Sandbox: tracks develop branch — merged features go here first. UAT Sandbox: tracks release branch — stakeholder acceptance. Production: only receives from main after UAT sign-off.'},
+    {t:'Copado', b:'User Stories: each feature = a User Story. Metadata attached to User Story, not directly committed. Copado auto-creates a feature branch per User Story, manages merges and conflict detection.'},
+    {t:'Back-promotions & Quality Gate', b:'Hotfixes go to production → Copado back-promotes to develop and all active feature branches automatically. Quality Gate: automated test run + PMD scan required before any promotion to higher environment.'}
+  ]},
+  {cat:'t5', deck:'arch', q:'No integration test classes, 75% coverage, live production. How do you improve safely?', s:[
+    {t:'Triage', b:'75% is above minimum — production is not at immediate risk. Real risk: untested integration code has unknown edge cases in production with no regression safety net.'},
+    {t:'Go-forward rule', b:'Any code change going forward must include tests for that class before it can be merged (enforce via Copado QG or CI PR check). Don\'t write 150 test classes at once — rushed tests are poor tests.'},
+    {t:'Integration test strategy', b:'Identify top 10 critical integration classes by business impact. Use HttpCalloutMock for REST callout tests. StaticResource for mock JSON responses. Test happy path + 2 error scenarios per callout (500, malformed response, timeout).'},
+    {t:'Safe deployment', b:'Use "Run Specified Tests" deploy — only run new test classes against production. Track coverage trend: baseline 75% → target 85% in 90 days → 90% in 180 days.'}
+  ]},
+  {cat:'t5', deck:'arch', q:'Deployment to production failed halfway. Org is in inconsistent state. What do you do right now?', s:[
+    {t:'Assess before acting', b:'Salesforce does NOT auto-rollback partial deploys. First: check Setup → Deployment Status for exactly what deployed and what failed. Don\'t guess — get the full error log first.'},
+    {t:'Contain the blast', b:'Freeze user activity on affected functionality if possible (maintenance message, disable affected tabs via profile). If data-impacting Apex or Flows were half-deployed, temporarily disable them.'},
+    {t:'Recovery options', b:'Option A: fix the failing component and redeploy the FULL changeset — Salesforce overwrites, completes cleanly. Option B: manually revert by deploying pre-deployment versions from Git. Option C: hybrid — keep what safely deployed, fix and redeploy only the failures.'},
+    {t:'Post-incident', b:'Run all automated tests after recovery. Write a deployment post-mortem. Root fix: run validation-only (check-only) deploy against production before every actual deploy — catches this before it happens.'}
+  ]},
+  {cat:'t5', deck:'arch', q:'Dev → QA → UAT → Prod with multiple parallel features. Design the promotion strategy.', s:[
+    {t:'Environment map', b:'Dev Sandboxes (per dev/team, feature branches). QA Sandbox (Full/Partial, tracks develop). UAT Sandbox (Full copy, tracks release branch — data close to production). Production (receives from main after UAT sign-off + change approval).'},
+    {t:'Parallel features: feature flags', b:'Features not ready for release use Feature_Flag__mdt (flag = false in UAT/Prod). Enables continuous integration without blocking releases — feature is present everywhere, just disabled until ready.'},
+    {t:'Release trains', b:'2-week release cadence. On day 1 of sprint, cut a release branch from develop. Features missing the cut wait for next train. Hotfixes: branch from main → fix → merge back to main + back-promote to develop.'},
+    {t:'CI/CD automation', b:'On PR to develop: auto-run PMD + Apex tests in QA sandbox. On merge to release branch: auto-validate (check-only deploy) against UAT. If validation passes, deployment is one-click approval away.'}
+  ]},
+  {cat:'t5', deck:'arch', q:'Client wants urgent direct production fix. "No time for normal process." How do you handle this?', s:[
+    {t:'Professional response', b:'Acknowledge the urgency: "I want to fix this as fast as possible." Explain the risk: "A direct prod change without testing could make it worse — I need us both to consciously accept that risk." Then propose an ACCELERATED — not eliminated — process.'},
+    {t:'Accelerated process (25-30 min)', b:'1. Reproduce in sandbox (5 min). 2. Apply and verify fix (5 min). 3. Targeted deploy: sfdx deploy with --testlevel RunSpecifiedTests for just the affected class (15 min). "I can fix this safely in 30 minutes vs risk making it worse in 5."'},
+    {t:'If client insists', b:'Document the request in writing: "Per your direction, we are making a direct production change without sandbox test. Risks acknowledged." Make the smallest possible change. Schedule a proper fix in the next sprint.'},
+    {t:'Never agree without documentation', b:'Never agree to bypass process without written documentation. Your professional and legal exposure is real. Your reputation is built on delivering safely — don\'t sacrifice it for someone else\'s urgency.'}
+  ]},
+  {cat:'t6', deck:'arch', q:'LWC page with 6 components loading slowly. Walk through systematic diagnosis and fix.', s:[
+    {t:'Measure first', b:'Chrome DevTools → Network (XHR/Fetch): identify which Apex calls take the most time. Chrome Performance tab: record page load, look for long tasks > 50ms. Salesforce Lightning Inspector: shows component render times and wire calls.'},
+    {t:'Common culprits', b:'N+1 Apex: component returns 50 records, each triggers another wire call. Uncached wire calls re-executing on every re-render. Sequential loading where components wait on each other unnecessarily. Heavy DOM (table with 1000+ rows).'},
+    {t:'Apex consolidation', b:'Replace multiple small @wire calls per component with a single Apex method returning a wrapper object with all needed data. Reduces round trips from N to 1.'},
+    {t:'LWC fixes', b:'@wire lazy loading — don\'t wire until user opens a section (accordion/tab). Split large LWC into parent + lazy-loaded children. Virtual scrolling for lists > 100 items. Platform Cache for data shared across components.'}
+  ]},
+  {cat:'t6', deck:'arch', q:'Trigger on Opportunity causing CPU time limit exceptions on bulk list view update.', s:[
+    {t:'Diagnose', b:'Reproduce in sandbox: bulk update 200 Opps via Data Loader. Enable FINEST debug logging. Search log for SOQL_EXECUTE inside loops. Also look for automation chain: trigger → workflow → PB → another trigger — CPU compounds.'},
+    {t:'SOQL inside loops', b:'Most common cause. SELECT inside a for loop fires one query per record. Fix: collect all IDs before the loop, query into a Map, access the Map inside the loop. Zero queries inside loops.'},
+    {t:'Trigger framework', b:'Implement TriggerDispatcher pattern: one trigger per object, dispatches to handler class. Handler checks Trigger_Bypass__mdt before executing. Lets you disable specific logic via metadata — no code deploy needed in emergencies.'},
+    {t:'Validate fix', b:'After fixing: bulk-update 200 records via Anonymous Apex. Check CPU time in debug log. Target: < 10 seconds CPU (limit is 15 seconds). Consolidate overlapping Process Builders into Flows.'}
+  ]},
+  {cat:'t6', deck:'arch', q:'Nightly Apex batch job takes 14 hours. Interfering with morning operations. Optimise it.', s:[
+    {t:'Diagnose', b:'Check Apex Jobs log: how many batches, how long each batch takes. If start time is slow: START method query is cursoring through too many records. If execute is slow: per-record processing logic is expensive.'},
+    {t:'Scope reduction', b:'Add WHERE clause to START method: only process records that actually need processing (Needs_Processing__c = true). Don\'t process all 10M if only 100K changed since last run. This alone can reduce runtime by 90%.'},
+    {t:'Parallelise', b:'Batch Apex runs execute() sequentially. Spawn multiple batch jobs for different subsets (by date range, by owner region) — they run in parallel. Increase batch size to 2000 for read-heavy, non-trigger-firing operations.'},
+    {t:'Offload + schedule', b:'For very complex transformations: export via Bulk API to Heroku worker, process in parallel, write results back via Bulk API. Schedule earlier (2 AM not midnight) to avoid competing jobs.'}
+  ]},
+  {cat:'t6', deck:'arch', q:'Client wants real-time reports across 40M records. Salesforce reports too slow. Options?', s:[
+    {t:'Accept the constraint', b:'Salesforce is an OLTP system, not a data warehouse. Analytical queries across 40M records in real time is an architecture mismatch. The goal is to route reporting to the right tool.'},
+    {t:'Option 1: CRM Analytics', b:'Native Salesforce BI. Data synced to columnar Datasets via dataflows. Fast even on large volumes. Near real-time (hourly sync). Best option for staying in the Salesforce ecosystem.'},
+    {t:'Option 2: External data warehouse', b:'CDC or nightly export → Snowflake/BigQuery/Redshift → Tableau/Power BI/Looker. Sub-second queries on 40M+ records. Full SQL flexibility (window functions, complex aggregations). Best for analytical heavy lifting.'},
+    {t:'Option 3: Analytic Snapshots', b:'Schedule Apex to pre-aggregate data into a Reporting_Summary__c object. Dashboard reads from summary, not the 40M table. Fast, but only as fresh as the last snapshot run. Use only if other options aren\'t available.'}
+  ]},
+  {cat:'t6', deck:'arch', q:'Design for large data volumes from day one. What is different for 50M vs 500K record orgs?', s:[
+    {t:'Universal principles', b:'Always index WHERE clause fields. Never design a list view or report without an indexed filter. Enforce data lifecycle from day 1 — define archival policy before the org has 1M records, not 50M.'},
+    {t:'500K org', b:'Standard indexes (OwnerId, CreatedDate) are sufficient. Simple OWD + role hierarchy. Reports run fast with basic date filters. Standard Batch Apex at 200-record chunks.'},
+    {t:'50M org — additional decisions', b:'Request custom indexes BEFORE go-live (adding later requires re-indexing, can take hours). Request Skinny Tables for the 3-5 most queried objects. OWD strategy matters more: Private dramatically limits query scope.'},
+    {t:'50M org — reporting & archival', b:'Separate OLAP from OLTP from day one — reporting goes to CRM Analytics or data warehouse. Design Big Objects archival landing zone before go-live. Define what "done" means for a record and build the archive pipeline.'}
+  ]},
+  {cat:'t7', deck:'arch', q:'Deliver the same Salesforce solution to 10 clients with slight variations. Architect for reuse.', s:[
+    {t:'Core problem', b:'Copy-paste = 10 maintenance burdens. A security fix needs 10 deployments. A new feature needs 10 implementations. You need a packaged core + configuration layer.'},
+    {t:'Managed Package + config layer', b:'Build a Managed Package with all standard components. Every client installs it. Client customisations live OUTSIDE the package in an unmanaged layer. Package updates deploy to all clients simultaneously.'},
+    {t:'Configuration-driven variations', b:'Client_Config__mdt: feature toggles, client-specific field mappings, integration endpoints. Changing client behaviour = updating metadata, not code. Named Credentials for client-specific API endpoints.'},
+    {t:'Golden Org + accelerators', b:'Maintain a "Golden Org" sandbox — latest version of everything. Every new client starts as a clone. Pre-built Flows for common processes. Architecture diagram, security model, integration guide maintained as living docs.'}
+  ]},
+  {cat:'t7', deck:'arch', q:'Build a trigger framework that works consistently across all client orgs.', s:[
+    {t:'Core principles', b:'One trigger per object (execution order is unpredictable with multiple triggers). Triggers contain zero business logic — only call the dispatcher. All logic in handler classes — testable in isolation.'},
+    {t:'Architecture', b:'AccountTrigger.trigger → TriggerDispatcher.execute(new AccountHandler()). TriggerDispatcher evaluates context (before/after, insert/update/delete), calls appropriate handler method. AccountHandler extends BaseTriggerHandler.'},
+    {t:'Bypass mechanism', b:'Trigger_Bypass__mdt: Handler_Class__c, Is_Bypassed__c, Bypassed_For_User__c. TriggerDispatcher checks this before calling any handler. Deploy a metadata record to bypass — no code deploy needed. Essential for migrations and emergency isolation.'},
+    {t:'Recursion prevention', b:'Static Map in TriggerDispatcher: hasRun map keyed by handler name + context. After first execution, mark as run. Don\'t re-execute in recursive calls. Don\'t use a simple static Boolean — prevents legitimate re-entry in two-phase update scenarios.'}
+  ]},
+  {cat:'t7', deck:'arch', q:'Inherited org: 200 flows, 150 triggers, 80 process builders on 5 objects. Performance unpredictable. Stabilise it.', s:[
+    {t:'Phase 1: visibility', b:'Build automation inventory using Salesforce Optimizer, Metazoa Snapshot, or custom SOQL (FlowDefinition, ApexTrigger, WorkflowRule). For each: what triggers it, what it does, is it still needed, who owns it. Map conflicts.'},
+    {t:'Phase 2: stabilise without breaking', b:'Deactivate Process Builder first — PB is retired technology. Before deactivating each PB: replicate logic exactly in a Flow, test in sandbox, then deactivate. Identify duplicate/overlapping logic.'},
+    {t:'Phase 3: refactor (sprint by sprint)', b:'Move complex business logic from Flow to Invocable Apex (Flow handles orchestration, Apex handles complexity). Apply trigger framework — one trigger per object, merge all trigger logic into handler classes.'},
+    {t:'Target state + governance', b:'1 trigger per object. 1 record-triggered Flow per event type per object (or 0 if Apex handles it). New automation requires architecture review. No Flow touches an object that already has a trigger handling the same event without documented justification.'}
+  ]},
+  {cat:'t7', deck:'arch', q:'Design a feature flag system to turn features on/off per client without code changes.', s:[
+    {t:'Custom Metadata implementation', b:'Feature_Flag__mdt: Label (feature name), Is_Enabled__c (checkbox), Client_Org__c (text), Notes__c. Per-client records: "New_Pricing_Engine" → enabled for Client A, disabled for Clients B-J.'},
+    {t:'Apex service layer', b:'FeatureFlags.isEnabled("Feature_Name") reads from Feature_Flag__mdt. All feature-gated code calls this before executing. CMDT is cached — no SOQL per call.'},
+    {t:'Flow & LWC integration', b:'Invocable Apex method FeatureFlagChecker: takes featureName, returns Boolean. Called from Flow Decision element. LWC: wire an Apex method returning map of all active flags, conditionally render features.'},
+    {t:'Deployment', b:'Enabling a feature for a client = deploy ONE CMDT record. No code, no test classes. Can be done from Setup UI (Custom Metadata Types → Manage Records) — no developer required for flag changes.'}
+  ]},
+  {cat:'t7', deck:'arch', q:'Junior dev pushed a design that works but won\'t scale past 50K records. How do you handle this?', s:[
+    {t:'Approach: coach, don\'t crush', b:'Don\'t reject in a group meeting — that kills psychological safety. Address 1:1 first. Acknowledge what\'s good: "This solves the functional requirement cleanly. Let me show you a scaling concern we need to address together."'},
+    {t:'Technical conversation', b:'Show the problem concretely with actual numbers: "If we load 60K records, here\'s what happens to this query." Ask questions first — let them find the issue. People learn better when they discover problems themselves.'},
+    {t:'Resolution', b:'Pair on the redesign — don\'t rewrite it for them. Guide them through LDV design principles, let them apply them. Add a code review checklist item: "Does this scale to 1M+ records?" for all data access patterns.'},
+    {t:'Systemic fix', b:'The real issue isn\'t the junior developer — the team has no documented LDV standards. Action: write a one-page "Salesforce Scalability Checklist" for the team. Every design goes through it before code review.'}
+  ]},
+  {cat:'t8', deck:'arch', q:'Stakeholder insists everything in Flow "because admins can maintain it". Some requirements need Apex. How do you handle this?', s:[
+    {t:'Acknowledge the valid concern', b:'The stakeholder is right — admin maintainability is valuable. Don\'t dismiss this. Agree with the goal, then redirect on one specific requirement.'},
+    {t:'Reframe', b:'"I completely agree we want as much as possible in Flow. Let me show you why this specific requirement needs Apex, and how we can keep the admin-visible orchestration in Flow." Show the specific technical limitation.'},
+    {t:'The hybrid pattern', b:'Flow stays as the orchestration layer — admin can see and modify the business process. The complex step is an Invocable Apex method called by the Flow — admin calls it as a "black box" action.'},
+    {t:'When to stand firm', b:'"Building this in Flow will break at scale. I\'m not comfortable delivering something we know will fail. Here\'s the Apex alternative with a Flow wrapper." Be direct when the requirement genuinely cannot be done in Flow.'}
+  ]},
+  {cat:'t8', deck:'arch', q:'Midway through a project the agreed data model won\'t support a new requirement. Affects 3 teams. What do you do?', s:[
+    {t:'Validate first', b:'Before raising the alarm, confirm the model truly cannot support the requirement. Can you extend with a new junction object or relationship without breaking existing work?'},
+    {t:'Raise it early', b:'The longer you wait, the more expensive the fix. Raise with tech lead and PM immediately. Come with OPTIONS, not just the problem: Option A (data model change + impact), Option B (workaround + trade-offs), Option C (descope).'},
+    {t:'Impact analysis', b:'Map exactly what each of the 3 teams needs to change. Provide effort estimates per team. Turn a vague "it affects everyone" concern into a concrete project management decision with numbers.'},
+    {t:'Process', b:'Joint architecture session with reps from all 3 teams. Present the options. Let the group decide. Document the decision and rationale — whoever wasn\'t in the room needs to understand why the model changed.'}
+  ]},
+  {cat:'t8', deck:'arch', q:'Client wants a feature in 2 weeks. You know it needs 6. How do you handle this?', s:[
+    {t:'Don\'t just say no', b:'"It needs 6 weeks" without context sounds like a negotiating position. Break it down: 1 week data model + security, 2 weeks core logic, 1 week integration, 1 week testing, 1 week UAT buffer. Make the constraint visible.'},
+    {t:'Explore the real constraint', b:'"What is driving the 2-week deadline?" — deadlines are often softer than presented. "If we can\'t do the full feature in 2 weeks, what\'s the minimum that would unblock you?" — start the MVP conversation.'},
+    {t:'Phased delivery', b:'Phase 1 in 2 weeks: deliver the core use case (80% of value). Explicitly list what\'s excluded. Phase 2 in 4 more weeks: remaining features. Client hits their deadline with something real.'},
+    {t:'If they insist on full scope', b:'"To deliver this in 2 weeks we\'d need to cut testing and skip UAT. Here\'s the risk: production defects, data issues, security gaps." Put it in writing. You are protecting both the client and your team.'}
+  ]},
+  {cat:'t8', deck:'arch', q:'Two valid approaches: simpler with performance ceiling vs complex but infinitely scalable. How do you decide?', s:[
+    {t:'Right-size for the actual use case', b:'Get a number: what is the realistic maximum this system will need to handle? Don\'t design for "infinite" if "infinite" never arrives. Compare: cost of hitting the ceiling later vs cost of building complexity now.'},
+    {t:'When simple wins', b:'Performance ceiling is at 10× current load and growth rate means you won\'t hit it for 5+ years. Complex solution requires specialised skills your team doesn\'t have. MVP context: deliver simple now, refactor if needed.'},
+    {t:'When complex wins', b:'Performance ceiling is 2-3× current load and you\'re growing fast — you\'ll hit it in months. Refactoring later requires rewriting core architecture — far more expensive than doing it right now.'},
+    {t:'My default', b:'Start simple. Document the ceiling explicitly: "This solution handles up to X records/transactions. When we approach that threshold, here is the migration path." Give the business a clear, measurable trigger to revisit.'}
+  ]},
+  {cat:'t8', deck:'arch', q:'Colleague proposes logging all integration payloads in a custom object. You know it will hit 100M records in a year.', s:[
+    {t:'Acknowledge, don\'t dismiss', b:'Integration logging in Salesforce is useful for quick visibility. Agree on the value. Redirect on the mechanism: "I love the idea of logging — let me show you why storing all of it in Salesforce long-term creates a bigger problem than it solves."'},
+    {t:'The risks', b:'100M records → severe LDV problems: slow list views, slow reports, storage cost (Salesforce charges per GB), sharing recalculation overhead. This will degrade the entire org\'s performance, not just the logging object.'},
+    {t:'Counter-proposal: tiered logging', b:'Tier 1 (Salesforce, hot): last 7 days in Integration_Log__c — scheduled Apex archives older records, keeps object at ~2M max. Tier 2 (S3/Splunk, warm): nightly export for debugging. Tier 3 (cold): compliance retention only.'},
+    {t:'Real-time monitoring', b:'Don\'t query a 100M-record Salesforce object for ops monitoring. Send log events to Datadog/Splunk via Platform Events — they\'re built for this volume and time-series analysis. Agree on the value, redirect to the right tool.'}
+  ]}
+];
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+
+let currentDeck = 'prep';
+let activeCats = new Set();
+let mode = 'all';
+let deck = [];
+let idx = 0;
+let flipped = false;
+let known = new Set();
+let review = new Set();
+let darkMode = false;
+
+function getAllCards() {
+  if (currentDeck === 'prep') return PREP_CARDS;
+  if (currentDeck === 'arch') return ARCH_CARDS;
+  return [...PREP_CARDS, ...ARCH_CARDS];
+}
+
+function getCurrentCats() {
+  if (currentDeck === 'prep') return PREP_CATS;
+  if (currentDeck === 'arch') return ARCH_CATS;
+  return [...PREP_CATS, ...ARCH_CATS];
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+
+function init() {
+  loadState();
+  switchDeck('prep', true);
+}
+
+function switchDeck(d, initial = false) {
+  currentDeck = d;
+  ['tab-prep', 'tab-arch', 'tab-all'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  document.getElementById('tab-' + d).classList.add('active');
+  buildFilters();
+  rebuildDeck();
+}
+
+function buildFilters() {
+  const cats = getCurrentCats();
+  activeCats = new Set(cats.map(c => c.id));
+  const wrap = document.getElementById('filterWrap');
+  wrap.innerHTML = '';
+  cats.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'pill active';
+    b.id = 'cat-' + c.id;
+    b.textContent = c.l;
+    b.onclick = () => toggleCat(c.id);
+    wrap.appendChild(b);
+  });
+}
+
+function toggleCat(id) {
+  if (activeCats.has(id)) {
+    if (activeCats.size > 1) activeCats.delete(id);
+  } else {
+    activeCats.add(id);
+  }
+  document.getElementById('cat-' + id).classList.toggle('active', activeCats.has(id));
+  rebuildDeck();
+}
+
+function setMode(m) {
+  mode = m;
+  ['m-all', 'm-review', 'm-know'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById('m-' + m).classList.add('active');
+  rebuildDeck();
+}
+
+function rebuildDeck() {
+  const all = getAllCards();
+  let filtered = all.filter(c => activeCats.has(c.cat));
+  if (mode === 'review') filtered = filtered.filter(c => review.has(cardKey(c)));
+  if (mode === 'know') filtered = filtered.filter(c => known.has(cardKey(c)));
+  deck = filtered;
+  idx = 0;
+  setFlipped(false);
+  renderCard();
+  updateStats();
+}
+
+function shuffleDeck() {
+  deck = [...deck].sort(() => Math.random() - 0.5);
+  idx = 0;
+  setFlipped(false);
+  renderCard();
+}
+
+function cardKey(card) {
+  return card.deck + '_' + card.q.substring(0, 40);
+}
+
+// ═══════════════════════════════════════════════════════
+//  CARD
+// ═══════════════════════════════════════════════════════
+
+function setFlipped(f) {
+  flipped = f;
+  document.getElementById('cardInner').classList.toggle('flipped', f);
+}
+
+function flipCard() { setFlipped(!flipped); }
+
+function prevCard() {
+  if (!deck.length) return;
+  idx = (idx - 1 + deck.length) % deck.length;
+  setFlipped(false);
+  renderCard();
+}
+
+function nextCard() {
+  if (!deck.length) return;
+  idx = (idx + 1) % deck.length;
+  setFlipped(false);
+  renderCard();
+}
+
+function markCard(type) {
+  if (!deck.length) return;
+  const k = cardKey(deck[idx]);
+  if (type === 'know') { known.add(k); review.delete(k); }
+  else { review.add(k); known.delete(k); }
+  saveState();
+  updateStats();
+  if (!flipped) setFlipped(true);
+  setTimeout(() => nextCard(), 600);
+}
+
+const CAT_LABELS = {};
+[...PREP_CATS, ...ARCH_CATS].forEach(c => CAT_LABELS[c.id] = c.l);
+
+function renderCard() {
+  updateStats();
+  const front = document.getElementById('cardFront');
+  const back = document.getElementById('cardBack');
+
+  if (!deck.length) {
+    front.innerHTML = '<div class="empty"><div class="big">📭</div><div>No cards match this filter</div><div style="font-size:12px;margin-top:6px">Try selecting more categories or a different mode</div></div>';
+    back.innerHTML = '';
+    document.getElementById('navPos').textContent = '0 / 0';
+    return;
+  }
+
+  const card = deck[idx];
+  const k = cardKey(card);
+  const catLabel = CAT_LABELS[card.cat] || card.cat;
+  const isK = known.has(k), isR = review.has(k);
+  const statusBadge = isK
+    ? '<span class="status-badge sb-know">Know it ✓</span>'
+    : isR ? '<span class="status-badge sb-rev">Review</span>' : '';
+
+  // FRONT
+  front.innerHTML = `
+    <div class="card-tag">${catLabel}</div>
+    <div class="card-q">${escHtml(card.q)}</div>
+    <div class="card-hint"><span>👆</span> Tap card to reveal answer</div>
+    <div class="card-meta">${idx + 1} / ${deck.length}${statusBadge}</div>
+  `;
+
+  // BACK
+  const sects = card.s.map(s => `
+    <div class="section">
+      <div class="section-title">${escHtml(s.t)}</div>
+      <div class="section-body">${escHtml(s.b)}</div>
+    </div>
+  `).join('');
+
+  back.innerHTML = `
+    <div class="card-tag">${catLabel}</div>
+    <div class="ans-q">${escHtml(card.q)}</div>
+    ${sects}
+  `;
+
+  document.getElementById('navPos').textContent = `${idx + 1} / ${deck.length}`;
+}
+
+function updateStats() {
+  const all = getAllCards().filter(c => activeCats.has(c.cat));
+  const k = all.filter(c => known.has(cardKey(c))).length;
+  const r = all.filter(c => review.has(cardKey(c))).length;
+  const tot = all.length;
+  document.getElementById('sTot').textContent = tot;
+  document.getElementById('sKnow').textContent = k;
+  document.getElementById('sRev').textContent = r;
+  document.getElementById('pFill').style.width = tot ? Math.round((k + r) / tot * 100) + '%' : '0%';
+  document.getElementById('topSub').textContent = `${tot} cards · ${k} known · ${r} to review`;
+}
+
+function escHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+// ═══════════════════════════════════════════════════════
+//  THEME
+// ═══════════════════════════════════════════════════════
+
+function toggleTheme() {
+  darkMode = !darkMode;
+  document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : '');
+  document.getElementById('themeBtn').textContent = darkMode ? '☀️ Light' : '🌙 Dark';
+  localStorage.setItem('sf-cards-theme', darkMode ? 'dark' : 'light');
+}
+
+// ═══════════════════════════════════════════════════════
+//  PERSIST
+// ═══════════════════════════════════════════════════════
+
+function saveState() {
+  try {
+    localStorage.setItem('sf-cards-known', JSON.stringify([...known]));
+    localStorage.setItem('sf-cards-review', JSON.stringify([...review]));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const k = localStorage.getItem('sf-cards-known');
+    const r = localStorage.getItem('sf-cards-review');
+    const t = localStorage.getItem('sf-cards-theme');
+    if (k) known = new Set(JSON.parse(k));
+    if (r) review = new Set(JSON.parse(r));
+    if (t === 'dark') { darkMode = true; document.documentElement.setAttribute('data-theme', 'dark'); document.getElementById('themeBtn').textContent = '☀️ Light'; }
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════
+//  KEYBOARD
+// ═══════════════════════════════════════════════════════
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') nextCard();
+  else if (e.key === 'ArrowLeft') prevCard();
+  else if (e.key === ' ') { e.preventDefault(); flipCard(); }
+  else if (e.key === 'k' || e.key === 'K') markCard('know');
+  else if (e.key === 'r' || e.key === 'R') markCard('review');
+});
+
+// ═══════════════════════════════════════════════════════
+//  START
+// ═══════════════════════════════════════════════════════
+
+init();
+</script>
+</body>
+</html>
